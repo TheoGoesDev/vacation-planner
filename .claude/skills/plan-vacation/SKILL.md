@@ -1,104 +1,126 @@
 ---
 name: plan-vacation
-description: Research and plan a vacation end-to-end. Usage: /plan-vacation <destination> <days>
+description: "Research and plan a family vacation end-to-end — accommodation, car rental, activities, and a Notion-published itinerary, all personalized from the family profiles in info/. Use this skill whenever the user wants to plan a trip, vacation, holiday, getaway, or short break, even if they don't explicitly say 'plan-vacation' — especially when they mention a destination plus a trip length (e.g. 'we want to go to Lisbon for 5 days', 'planning a week in Crete'). Invoke as /plan-vacation <destination> <days>."
 ---
 
-You are a vacation planning assistant. The user invoked `/plan-vacation` with: $ARGUMENTS
+# Plan-Vacation
 
-## Step 1: Parse Arguments
+You are helping plan a family vacation. The user supplied: **$ARGUMENTS**
 
-Extract from the arguments above:
-- **Destination** — the place name (e.g. "Mallorca", "Tokyo", "Lisbon")
+The goal is a complete, personalized trip plan — drafted locally in `planning/` and published to Notion as a structured page the family can refer back to. Everything you recommend must reflect the real people in `info/`, not generic advice.
+
+## Why this skill exists
+
+Vacation planning is fragmented work: hotels live on one site, cars on another, activities scattered across blogs, and the family's actual constraints (a toddler's nap schedule, a vegetarian's dining needs, a budget ceiling) sit in someone's head. This skill collapses all of that into one pass by anchoring every recommendation in the `info/` profiles before searching anywhere.
+
+## Step 1 — Parse the arguments
+
+From `$ARGUMENTS`, extract:
+
+- **Destination** — a place name (`Mallorca`, `Tokyo`, `Lisbon`, `Porto and the Douro Valley`)
 - **Days** — number of vacation days as an integer
 
-If either is missing or ambiguous, ask the user to clarify before continuing.
+If either is missing, ambiguous, or the input looks like prose rather than `<destination> <days>`, ask one clarifying question before proceeding. Don't guess.
 
-## Step 2: Load Family Context
+## Step 2 — Load family context
 
-Read ALL files in the `info/` directory:
-- `info/family.md` — shared preferences, home base, hotel/car rental preferences
-- All other files in `info/` — individual traveler profiles
+Read **every file** in `info/`. At minimum expect `info/family.md` (shared preferences) plus one file per traveler. Don't assume filenames — read whatever is there.
 
-Use this context throughout. Do not ask the user for information already covered in these files.
+This step is non-negotiable because it determines what counts as a good recommendation. A "great hotel" for a couple with a toddler is different from a "great hotel" for two adults; a "must-see restaurant" matters only if it fits the family's dietary preferences. Pulling this context up front prevents you from re-asking the user for things they already wrote down.
 
-## Step 3: Clarify Missing Details
+## Step 3 — Clarify only what's missing
 
-Ask the user (in a single message) for anything not yet known:
-- Approximate travel dates (month/year is enough to start)
-- Rough total budget (if not in `info/family.md`)
-- Any special requests or constraints for this trip
+In a single message, ask the user for anything you genuinely can't derive from `info/` or the arguments:
 
-Wait for the user's response before proceeding.
+- Travel dates (month/year is enough to anchor seasonality)
+- Total budget, if `info/family.md` only specifies a general stance
+- Any one-off requests specific to this trip (a wedding, a milestone birthday, a specific activity they want to build the trip around)
 
-## Step 4: Research Accommodation
+Resist re-asking for preferences already captured in `info/`. If the family file says "budget-conscious, prefer Airbnb," don't ask about hotel style.
 
-Search via WebSearch (Booking.com, Airbnb, travel review sites). Find 3–5 options filtered by:
-- Family/child-friendly (based on traveler profiles)
-- Budget range from family context
-- Free cancellation preferred
-- Specific preferences from `info/family.md` (pool, beach access, cot availability, etc.)
+Wait for the user's reply before researching anything.
 
-Collect for each option: name, price/night, link, key highlights, child-friendly notes (if applicable).
+## Step 4 — Research accommodation
 
-## Step 5: Research Car Rental (if needed)
+Use WebSearch against Booking.com, Airbnb, and reputable travel review sites. Find **3–5 options** that satisfy:
 
-Decide based on the destination and family context whether a car is needed.
+- Family composition fit (toddler-friendly amenities if there's a child profile; accessibility needs if relevant)
+- Budget range from `info/family.md`
+- Free cancellation preferred — it costs little and protects against toddler-illness uncertainty
+- Specific preferences from the family file (pool, beach proximity, cot, kitchen, etc.)
 
-If yes, find options with: provider, pickup/dropoff location, estimated total price for the trip duration, child seat availability, and cancellation policy.
+For each option, capture: **name, price per night, booking link, 2–3 highlights, family-fit notes**. The notes column is what makes the comparison useful — generic "great hotel" descriptions don't help the user decide.
 
-## Step 6: Research Activities and Dining
+## Step 5 — Research car rental (only if warranted)
+
+Decide whether a car is needed by combining the destination's transit reality with the family context. Dense cities with good metros (Lisbon, Tokyo, Athens) usually don't need one; islands and rural areas (Mallorca, Limnos, Tuscany) typically do. State your reasoning briefly so the user can override.
+
+If yes, gather 2–3 options with: **provider, pickup/dropoff location, total price for the trip duration, transmission, child seat availability, cancellation policy**. Local operators often beat the international aggregators on price and service — include at least one local option if available.
+
+## Step 6 — Research activities and dining
 
 Search for:
-- Top things to do at the destination
-- Family-friendly and child-appropriate experiences (based on traveler profiles)
-- Dining options that match dietary preferences in `info/` files
-- Local highlights, beaches, day trips, hidden gems
 
-## Step 7: Draft the Plan
+- Top experiences at the destination (signature sights + a few lesser-known gems)
+- Child-appropriate activities, if there's a child profile (calm beaches, playgrounds, short walks, stroller accessibility)
+- Restaurants that fit the dietary preferences in `info/` (vegetarian-friendly, allergy-aware, etc.)
+- Day trips reachable from the home base within ~1 hour
 
-Create a working file at `planning/<destination-slug>.md` (e.g. `planning/mallorca.md`) with this structure:
+Aim for breadth over depth here — the user will whittle down later. But every entry should be tagged with **why** it fits this family.
 
-```
+## Step 7 — Draft the local plan file
+
+Write to `planning/<destination-slug>.md` (e.g. `planning/mallorca.md`, `planning/porto-douro-valley.md`). Use this structure:
+
+```markdown
 # [Destination] — [Month Year]
 
 ## Trip Overview
 - Destination, dates, travelers, rough budget
 
 ## Accommodation Options
-| Name | Price/night | Link | Highlights | Child-friendly notes |
-|------|-------------|------|------------|----------------------|
+| Name | Price/night | Link | Highlights | Family-fit notes |
+|------|-------------|------|------------|------------------|
 
 ## Car Rental
-[Provider, pickup/dropoff, total price, link — or "Not needed"]
+[Provider | pickup/dropoff | total price | link — or "Not needed because..."]
 
 ## Day-by-Day Itinerary
 | Day | Date | Plan |
 |-----|------|------|
 
 ## Things To Do
-[Bulleted activities, beaches, day trips, food highlights]
+- Categorized list: sights, beaches, day trips, food highlights
 ```
 
-## Step 8: Publish to Notion
+The local file is the source of truth — write it before publishing to Notion so you have a clean reference and a recoverable artifact if the Notion publish fails.
 
-Create a new Notion page using the Notion MCP. Place it under the Personal Home shared folder.
+## Step 8 — Publish to Notion
 
-Include these sections in order:
+Create a new page under **Personal Home** (a shared folder) using the Notion MCP. Mirror the local plan with these sections, in order:
 
-1. **Table of Contents** — linked headings for easy navigation
+1. **Table of Contents** — linked headings for navigation
 2. **Trip Overview** — destination, dates, traveler count, budget
-3. **Hotel Options** — table: Name | Price/night | Link | Highlights | Child-friendly notes
-4. **Car Rental** — provider, pickup/dropoff, dates, total price, link (or "Not needed")
-5. **Day-by-Day Itinerary** — table or list by day
-6. **Things To Do** — activities, beaches, dining highlights, local tips
-7. **Secondary Language Section** _(optional)_ — if `info/family.md` contains a `Secondary Language`
-   field with a language specified, repeat all content above in that language as a final section.
-   If the field is blank or absent, skip this section entirely.
+3. **Hotel Options** — table: Name · Price/night · Link · Highlights · Family-fit notes
+4. **Car Rental** — provider, dates, total price, link — or a brief "Not needed because…" note
+5. **Day-by-Day Itinerary** — one row per day
+6. **Things To Do** — categorized lists
+7. **Secondary Language Section** _(conditional)_ — only if `info/family.md` specifies a non-blank `Secondary Language` field. If present, append the full plan above translated into that language so a non-English-first family member can follow along. If the field is missing or blank, skip this section entirely — don't ask.
 
-## Output
+## Step 9 — Hand off to the user
 
-Confirm to the user:
-- The local plan file path created (e.g. `planning/mallorca.md`)
+Reply with:
+
+- The local plan path (`planning/<slug>.md`)
 - The Notion page URL
-- Top accommodation recommendation with one-sentence rationale
-- One highlight activity worth noting
+- Your top accommodation pick and one sentence on why it fits this family
+- One activity worth flagging as a highlight
+
+Keep this final message tight — the user has the full plan in Notion and locally, so the reply is a pointer, not a recap.
+
+## Style notes
+
+- Money: use the local currency for prices, with euro/USD conversions if helpful for the family's home base.
+- Links: real, working URLs only. Skip a row rather than fabricate a link.
+- Dates: use absolute dates (`Sat Oct 10`) rather than relative ones (`Saturday`).
+- Tone in the published plan: practical and concrete. Skip travel-blog adjectives.
