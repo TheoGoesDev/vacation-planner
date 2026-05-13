@@ -1,29 +1,34 @@
 # Family Overview
 
 ## Members
-- Theo (adult)
-- Lito (adult)
-- Arjen (toddler)
+- [Adult 1 name] (adult)
+- [Adult 2 name] (adult)
+- [Child name] ([child description, e.g. toddler / age X]) _(optional)_
 
 ## Home Base
-Zaandam, the Netherlands
+[City, Country]
 
 ## Background
-Theo and Lito are Greek expats living in the Netherlands. Greece holds strong personal and cultural significance — visiting family, familiar food, language, and landscapes.
+[Optional: context that helps with trip planning — cultural background, languages spoken,
+family connections to certain destinations, etc.]
 
 ## Favorite Destination
-Greece — preferred for both emotional connection and practical familiarity (language, culture, family ties).
+[Optional: preferred region or country, and why]
 
 ## Travel Notes
-- Flights from Amsterdam Schiphol (AMS) are the default departure airport
-- Greece is always a strong baseline option when planning trips
+- Default departure airport: [e.g. Amsterdam Schiphol (AMS)]
+- [Any other recurring travel notes]
 
 ## Hotel Preferences
-- Prefer Airbnb with good reviews
-- Must be family/toddler friendly (cot availability, safe spaces)
-- Budget-conscious — prioritize value over luxury
-- Pool or beach access is a bonus but not required
+- [Accommodation type, e.g. Airbnb / hotel / resort]
+- [Family-specific needs, e.g. cot availability, safe spaces for kids]
+- [Budget stance, e.g. budget-conscious / mid-range / luxury]
+- [Bonus preferences, e.g. pool, beach access]
 
 ## Car Rental
-- Manual transmission is fine
-- Rent when public transport to/around destination is limited
+- [Transmission preference: manual / automatic]
+- [When you typically rent, e.g. "when public transport is limited"]
+
+## Secondary Language
+[Optional: if you want vacation plans translated, specify the language here.
+Leave blank or remove this section to skip translation.]

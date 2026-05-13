@@ -1,0 +1,9 @@
+# Trip plans are personal data — store in your personal branch, not committed here
+planning/*.md
+
+# OS
+.DS_Store
+
+# Editor
+.idea/
+*.swp
