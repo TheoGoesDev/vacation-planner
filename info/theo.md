@@ -1,4 +1,4 @@
-# Theo
+# Theo (Θοδωρής)
 
 ## Travel Style
 Relaxation-focused — prefers slow-paced trips, beaches, and resorts over jam-packed itineraries.

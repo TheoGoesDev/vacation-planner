@@ -1,9 +1,9 @@
 # Family Overview
 
 ## Members
-- Theo (adult)
-- Lito (adult)
-- Arjen (toddler)
+- Theo / Θοδωρής (adult)
+- Lito / Λητώ (adult)
+- Arjen / Αρίωνας (toddler)
 
 ## Home Base
 Zaandam, the Netherlands
