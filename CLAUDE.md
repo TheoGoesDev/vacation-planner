@@ -13,9 +13,13 @@ Vacation planning workspace for Theo, Lito, and toddler Arjen. The user describe
   - `theo.md`, `lito.md`, `arjen.md` — Individual profiles
 - `planning/` — Working files per trip (research, drafts, comparisons)
 
-## MCP Servers
+## Publishing to Notion
 
-- **Notion** — Used to create and populate vacation plan pages. Put everything under Personal Home, which is a shared folder. 
+Vacation plan pages are published with the **`ntn` CLI** (the official Notion CLI) — not an MCP server. Everything goes under **Personal Home**, a shared folder, pinned as `page:<PERSONAL_HOME_PAGE_ID>`.
+
+- `ntn` reads Markdown directly, so the local `planning/<slug>.md` file is published as-is: `ntn pages create --parent page:<PERSONAL_HOME_PAGE_ID> --json < planning/<slug>.md`.
+- The first `#` H1 becomes the page title; parse the `--json` output for the new page `id`/`url`.
+- **One-time setup (required before the first publish):** `ntn pages`/`ntn api` need a **public API integration token** — the `ntn login` credential only authenticates Workers and grants no page access. (1) Create an internal integration at <https://www.notion.so/my-integrations>, (2) expose its secret to `ntn` as `NOTION_API_TOKEN`, (3) share Personal Home with it via Notion → Personal Home → ••• → **Connections**, then (4) pin its real page id in place of `<PERSONAL_HOME_PAGE_ID>` here and in the plan-vacation skill. Full steps are in `.claude/skills/plan-vacation/SKILL.md` (Step 8).
 
 ## End-to-End Workflow
 
@@ -27,7 +31,7 @@ Vacation planning workspace for Theo, Lito, and toddler Arjen. The user describe
    - Free cancellation preferred
 4. **Research car rental** if destination warrants it (manual transmission fine)
 5. **Draft the plan** as a working file in `planning/`
-6. **Publish to Notion** with the following page structure:
+6. **Publish to Notion** via the `ntn` CLI (see "Publishing to Notion" above) with the following page structure:
 
 ### Notion Page Structure
 

@@ -97,15 +97,46 @@ The local file is the source of truth — write it before publishing to Notion s
 
 ## Step 8 — Publish to Notion
 
-Create a new page under **Personal Home** (a shared folder) using the Notion MCP. Mirror the local plan with these sections, in order:
+Publish the plan to a new page under **Personal Home** using the **`ntn` CLI** (the official Notion CLI). `ntn` consumes Markdown directly, so the local `planning/<slug>.md` file is what you publish — no block-by-block construction needed.
 
-1. **Table of Contents** — linked headings for navigation
+The published page mirrors the local plan with these sections, in order:
+
+1. **Table of Contents** — see the TOC note below
 2. **Trip Overview** — destination, dates, traveler count, budget
 3. **Hotel Options** — table: Name · Price/night · Link · Highlights · Family-fit notes
 4. **Car Rental** — provider, dates, total price, link — or a brief "Not needed because…" note
 5. **Day-by-Day Itinerary** — one row per day
 6. **Things To Do** — categorized lists
 7. **Secondary Language Section** _(conditional)_ — only if `info/family.md` specifies a non-blank `Secondary Language` field. If present, append the full plan above translated into that language so a non-English-first family member can follow along. If the field is missing or blank, skip this section entirely — don't ask.
+
+If a Secondary Language section is needed, append it to the local `planning/<slug>.md` file first (the local file stays the single source of truth), then publish the whole file. The first `#` H1 in the Markdown becomes the Notion page title.
+
+Publish with:
+
+```bash
+ntn pages create --parent page:<PERSONAL_HOME_PAGE_ID> --json < planning/<slug>.md
+```
+
+Parse the `--json` output to capture the new page's `id` and `url` — you'll report the URL in Step 9.
+
+**Personal Home page id:** `<PERSONAL_HOME_PAGE_ID>` — _not yet pinned._ Replace this placeholder once the token setup below is done (run `ntn api v1/search -d '{"query":"Personal Home","filter":{"property":"object","value":"page"}}'` and take the page `id`).
+
+**One-time token setup (required before the first publish).** `ntn pages`/`ntn api` need a **public API integration token**, not the `ntn login` credential — `ntn login` only authenticates Workers and grants no page access. To set up:
+
+1. Create an internal integration at <https://www.notion.so/my-integrations> (New integration → Internal → workspace _thodoris koutanis's Notion_), copy its **Internal Integration Secret**.
+2. Make it available to `ntn` as `NOTION_API_TOKEN` (e.g. export it in your shell profile).
+3. Share **Personal Home** with that integration: Notion → Personal Home → ••• → **Connections** → add the integration by name (internal integrations appear in this picker).
+4. Confirm with the search command above (it should now return Personal Home), then pin its id here and in `CLAUDE.md`.
+
+If a publish later fails with a not-found/permission error, the integration has lost access to Personal Home — re-share it via the Connections menu.
+
+**Table of Contents note:** Notion's table-of-contents is a special block type that plain Markdown can't express. By default, rely on the Markdown headings — Notion renders an auto-outline from them. To add a real TOC block at the top of the page after creating it, run:
+
+```bash
+ntn api v1/blocks/<page_id>/children -X PATCH -d '{"children":[{"type":"table_of_contents","table_of_contents":{}}]}'
+```
+
+This is optional — skip it unless the user wants an embedded TOC block.
 
 ## Step 9 — Hand off to the user
 
